@@ -31,6 +31,17 @@
 $ npm install
 ```
 
+### Base de datos
+
+Requiere Docker. La base local queda en el puerto 5433.
+
+```bash
+$ cp .env.example .env   # solo la primera vez
+$ npm run db:up          # levanta Postgres
+$ npm run db:migrate     # aplica las migraciones
+$ npm run db:generate    # genera el cliente de Prisma
+```
+
 ## Compile and run the project
 
 ```bash

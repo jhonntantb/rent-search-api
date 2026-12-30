@@ -5,6 +5,7 @@ import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter());
   app.enableCors();
+  app.enableShutdownHooks();
   await app.listen(process.env.PORT ?? 8080);
 }
 await bootstrap();

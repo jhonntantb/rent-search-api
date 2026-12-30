@@ -5,9 +5,58 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "../generated/prisma"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Moneda {
+  ARS
+  USD
+}
+
+model Property {
+  id            String    @id @default(cuid())
+  titulo        String
+  precio        Int
+  moneda        Moneda
+  expensas      Int?
+  ambientes     Int?
+  m2            Int?
+  direccion     String
+  barrio        String
+  ciudad        String
+  lat           Float?
+  lng           Float?
+  fotos         String[]
+  fingerprint   String? 
+  activo        Boolean   @default(true)
+  listings      Listing[]
+  creadoEn      DateTime  @default(now())
+  actualizadoEn DateTime  @updatedAt
+
+  @@index([barrio, moneda, precio])
+  @@index([fingerprint])
+}
+
+model Listing {
+  id            String   @id @default(cuid())
+  propertyId    String
+  property      Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  fuente        String   
+  idEnFuente    String
+  urlOriginal   String
+  titulo        String
+  precio        Int
+  moneda        Moneda
+  expensas      Int?
+  activo        Boolean  @default(true)
+  vistoEn       DateTime @default(now())
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  @@unique([fuente, idEnFuente])
+  @@index([propertyId])
 }

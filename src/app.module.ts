@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -7,7 +8,13 @@ import { SourcesModule } from './sources/sources.module.js';
 import { IngestionModule } from './ingestion/ingestion.module.js';
 
 @Module({
-  imports: [PrismaModule, PropertiesModule, SourcesModule, IngestionModule],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    PrismaModule,
+    PropertiesModule,
+    SourcesModule,
+    IngestionModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
