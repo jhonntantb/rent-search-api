@@ -40,6 +40,7 @@ $ cp .env.example .env   # solo la primera vez
 $ npm run db:up          # levanta Postgres
 $ npm run db:migrate     # aplica las migraciones
 $ npm run db:generate    # genera el cliente de Prisma
+$ npm run db:seed        # carga 30 avisos de ejemplo
 ```
 
 ## Compile and run the project
@@ -61,7 +62,7 @@ $ npm run start:prod
 # unit tests
 $ npm run test
 
-# e2e tests
+# e2e tests (necesitan db:up; usan una base aparte, rent_search_test)
 $ npm run test:e2e
 
 # test coverage
