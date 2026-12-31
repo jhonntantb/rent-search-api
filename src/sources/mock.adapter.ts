@@ -1,24 +1,18 @@
-export interface AvisoMock {
-  idEnFuente: string;
-  urlOriginal: string;
-  titulo: string;
+import { Injectable } from '@nestjs/common';
+import type { Source, PropertyCruda } from './source.interface.js';
+
+export interface AvisoMock extends PropertyCruda {
   precio: number;
   moneda: 'ARS' | 'USD';
   expensas: number | null;
   ambientes: number | null;
   m2: number | null;
-  direccion: string;
-  barrio: string;
-  ciudad: string;
-  lat: number | null;
-  lng: number | null;
-  fotos: string[];
 }
 
-export const FUENTE_MOCK = 'mock';
+export const SOURCE_MOCK = 'mock';
 
 // Avisos inventados para desarrollo.
-export const AVISOS_MOCK: AvisoMock[] = [
+export const LISTING_MOCK: AvisoMock[] = [
   {
     idEnFuente: 'mock-01',
     urlOriginal: 'https://example.com/avisos/mock-01',
@@ -500,3 +494,12 @@ export const AVISOS_MOCK: AvisoMock[] = [
     fotos: ['https://picsum.photos/seed/mock-30/800/600'],
   },
 ];
+
+@Injectable()
+export class MockAdapter implements Source {
+  readonly name = SOURCE_MOCK;
+
+  async search(): Promise<PropertyCruda[]> {
+    return LISTING_MOCK;
+  }
+}

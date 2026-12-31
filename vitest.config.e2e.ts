@@ -9,8 +9,7 @@ export default defineConfig({
     root: './',
     include: ['**/*.e2e-spec.ts'],
     globalSetup: './test/global-setup.ts',
-    env: { DATABASE_URL: testDatabaseUrl() },
-    // Todos los archivos comparten la misma base.
+    env: { DATABASE_URL: testDatabaseUrl(), ACTIVE_SOURCES: 'mock' },
     fileParallelism: false,
   },
 });
