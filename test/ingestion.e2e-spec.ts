@@ -142,4 +142,65 @@ describe('IngestionService', () => {
       { failure: null, received: 2, discarded: 1, created: 1, errors: 0 },
     ]);
   });
+
+  describe('avisos que dejan de aparecer', () => {
+    const other = raw({ idEnFuente: '2', direccion: 'Thames 1820' });
+    const withoutFirst = source('a', other);
+    const first = () =>
+      prisma.listing.findUniqueOrThrow({
+        where: { fuente_idEnFuente: { fuente: 'a', idEnFuente: '1' } },
+        include: { property: true },
+      });
+
+    it('da de baja el aviso y el depto en la tercera corrida', async () => {
+      await ingest(source('a', raw(), other));
+      await ingest(withoutFirst);
+      await ingest(withoutFirst);
+      expect(await first()).toMatchObject({ activo: true, ausencias: 2 });
+
+      expect(await ingest(withoutFirst)).toMatchObject([{ deactivated: 1 }]);
+      expect(await first()).toMatchObject({
+        activo: false,
+        property: { activo: false },
+      });
+      expect(await prisma.property.count({ where: { activo: true } })).toBe(1);
+    });
+
+    it('si reaparece, la cuenta vuelve a empezar', async () => {
+      await ingest(source('a', raw(), other));
+      await ingest(withoutFirst);
+      await ingest(withoutFirst);
+      await ingest(source('a', raw(), other));
+      await ingest(withoutFirst);
+      expect(await first()).toMatchObject({ activo: true, ausencias: 1 });
+    });
+
+    it('un aviso visto pero inválido no cuenta como ausente', async () => {
+      await ingest(source('a', raw(), other));
+      await ingest(withoutFirst);
+      await ingest(source('a', raw({ precio: 'Consultar' }), other));
+      expect(await first()).toMatchObject({ activo: true, ausencias: 0 });
+    });
+
+    it('no cuenta corridas fallidas, vacías ni de otra fuente', async () => {
+      await ingest(source('a', raw()));
+      const broken: Source = {
+        name: 'a',
+        search: () => Promise.reject(new Error('timeout')),
+      };
+      for (let i = 0; i < 3; i++) {
+        await ingest(broken, source('a'), source('b', other));
+      }
+      expect(await first()).toMatchObject({ activo: true, ausencias: 0 });
+    });
+
+    it('si queda otra publicación, el depto sigue con su precio', async () => {
+      await ingest(source('a', raw()), source('b', sameInB()));
+      const withoutSame = source('b', other);
+      for (let i = 0; i < 3; i++) await ingest(withoutSame);
+
+      const property = (await first()).property;
+      expect(property).toMatchObject({ activo: true, precio: 500_000 });
+    });
+  });
 });

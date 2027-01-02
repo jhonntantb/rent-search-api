@@ -14,11 +14,15 @@ import {
   normalizeListing,
 } from './normalizer.js';
 
+// Corridas exitosas seguidas sin ver un aviso antes de darlo de baja.
+const MAX_ABSENCES = 3;
+
 type Outcome = 'created' | 'merged' | 'updated';
 
 export interface SourceSummary extends Record<Outcome, number> {
   fuente: string;
   received: number;
+  deactivated: number; // avisos dados de baja por no aparecer más
   discarded: number; // avisos que no se pudieron interpretar
   errors: number; // avisos válidos que no se pudieron guardar
   failure: string | null; // la fuente entera no respondió
@@ -51,6 +55,7 @@ export class IngestionService {
       created: 0,
       merged: 0,
       updated: 0,
+      deactivated: 0,
       discarded: 0,
       errors: 0,
       failure: null,
@@ -74,6 +79,15 @@ export class IngestionService {
           }
         }
       }
+
+      // Una respuesta vacía suele ser una falla de la fuente, no que se
+      // hayan alquilado todos los deptos: no cuenta como ausencia.
+      if (rawListings.length > 0) {
+        const seen = new Set(rawListings.map((raw) => raw.idEnFuente));
+        summary.deactivated = await this.markAbsences(source.name, seen);
+      } else {
+        this.logger.warn(`${source.name} no devolvió avisos`);
+      }
     } catch (error) {
       summary.failure = error instanceof Error ? error.message : String(error);
       this.logger.error(`Falló la fuente ${source.name}`, error);
@@ -96,6 +110,7 @@ export class IngestionService {
         moneda,
         expensas,
         activo: true,
+        ausencias: 0,
         vistoEn: new Date(),
       };
 
@@ -124,6 +139,77 @@ export class IngestionService {
         },
       });
       return 'created';
+    });
+  }
+
+  // Devuelve cuántos avisos se dieron de baja.
+  private markAbsences(fuente: string, seen: Set<string>): Promise<number> {
+    return this.prisma.$transaction(async (tx) => {
+      const active = await tx.listing.findMany({
+        where: { fuente, activo: true },
+        select: {
+          id: true,
+          idEnFuente: true,
+          propertyId: true,
+          ausencias: true,
+        },
+      });
+
+      // Un aviso visto que no se pudo guardar tampoco está ausente.
+      const returned = active.filter(
+        (l) => seen.has(l.idEnFuente) && l.ausencias > 0,
+      );
+      const absent = active.filter((l) => !seen.has(l.idEnFuente));
+      const expired = absent.filter((l) => l.ausencias + 1 >= MAX_ABSENCES);
+      const ids = (listings: { id: string }[]) => ({
+        id: { in: listings.map((l) => l.id) },
+      });
+
+      await tx.listing.updateMany({
+        where: ids(returned),
+        data: { ausencias: 0 },
+      });
+      await tx.listing.updateMany({
+        where: ids(absent),
+        data: { ausencias: { increment: 1 } },
+      });
+      await tx.listing.updateMany({
+        where: ids(expired),
+        data: { activo: false },
+      });
+      for (const propertyId of new Set(expired.map((l) => l.propertyId))) {
+        await this.refreshAfterRemoval(tx, propertyId);
+      }
+      return expired.length;
+    });
+  }
+
+  // El depto sigue visible mientras le quede algún aviso activo, con el
+  // precio del más barato de los que quedan.
+  private async refreshAfterRemoval(
+    tx: Prisma.TransactionClient,
+    id: string,
+  ): Promise<void> {
+    const property = await tx.property.findUniqueOrThrow({
+      where: { id },
+      include: {
+        listings: {
+          where: { activo: true },
+          orderBy: [{ precio: 'asc' }, { id: 'asc' }],
+        },
+      },
+    });
+    if (property.listings.length === 0) {
+      await tx.property.update({ where: { id }, data: { activo: false } });
+      return;
+    }
+    const { precio, moneda, expensas } = cheapest(
+      property.listings,
+      property.moneda,
+    );
+    await tx.property.update({
+      where: { id },
+      data: { precio, moneda, expensas },
     });
   }
 

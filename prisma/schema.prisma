@@ -55,6 +55,7 @@ model Listing {
   expensas      Int?
   activo        Boolean  @default(true)
   vistoEn       DateTime @default(now())
+  ausencias     Int      @default(0) // corridas exitosas seguidas sin aparecer
   creadoEn      DateTime @default(now())
   actualizadoEn DateTime @updatedAt
 
