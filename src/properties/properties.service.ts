@@ -3,6 +3,7 @@ import { toTextKey } from '../common/text.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type {
+  Barrio,
   PropertiesPage,
   Property,
   SearchProperties,
@@ -67,5 +68,26 @@ export class PropertiesService {
     });
     if (!property) throw new NotFoundException('Propiedad no encontrada');
     return property;
+  }
+
+  // Los barrios que tienen deptos activos, en orden alfabético.
+  async listarBarrios(): Promise<Barrio[]> {
+    const grupos = await this.prisma.property.groupBy({
+      by: ['barrioClave', 'barrio'],
+      where: { activo: true },
+      _count: true,
+      orderBy: [{ _count: { id: 'desc' } }, { barrio: 'asc' }],
+    });
+
+    // "Núñez" y "NUÑEZ" son el mismo barrio: queda la escritura más usada.
+    const barrios = new Map<string, Barrio>();
+    for (const { barrioClave, barrio, _count } of grupos) {
+      const existente = barrios.get(barrioClave);
+      if (existente) existente.cantidad += _count;
+      else barrios.set(barrioClave, { nombre: barrio, cantidad: _count });
+    }
+    return [...barrios.values()].sort((a, b) =>
+      a.nombre.localeCompare(b.nombre, 'es'),
+    );
   }
 }

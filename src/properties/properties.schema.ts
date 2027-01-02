@@ -68,6 +68,12 @@ export const propertiesPageSchema = z.object({
   totalPaginas: z.number().int().nonnegative(),
 });
 
+export const barrioSchema = z.object({
+  nombre: z.string(),
+  cantidad: z.number().int().positive(), // deptos activos
+});
+
 export type SearchProperties = z.output<typeof searchPropertiesSchema>;
 export type Property = z.output<typeof propertySchema>;
 export type PropertiesPage = z.output<typeof propertiesPageSchema>;
+export type Barrio = z.output<typeof barrioSchema>;

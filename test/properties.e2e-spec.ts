@@ -119,6 +119,43 @@ describe('/properties', () => {
     expect(res.statusCode).toBe(404);
   });
 
+  it('lista los barrios con deptos activos, sin repetir escrituras', async () => {
+    const barrios = async () => {
+      const res = await app.inject('/barrios');
+      expect(res.statusCode, res.body).toBe(200);
+      return res.json();
+    };
+    const iniciales = await barrios();
+    expect(iniciales).toEqual([
+      { nombre: 'Almagro', cantidad: 1 },
+      { nombre: 'Belgrano', cantidad: 4 },
+      { nombre: 'Caballito', cantidad: 4 },
+      { nombre: 'Centro', cantidad: 2 },
+      { nombre: 'Núñez', cantidad: 2 },
+      { nombre: 'Palermo', cantidad: 5 },
+      { nombre: 'Recoleta', cantidad: 4 },
+      { nombre: 'San Telmo', cantidad: 3 },
+      { nombre: 'Villa Crespo', cantidad: 3 },
+      { nombre: 'Villa Urquiza', cantidad: 2 },
+    ]);
+
+    const palermo = (await buscar('?barrio=Palermo')).items[0];
+    await prisma.property.update({
+      where: { id: palermo.id },
+      data: { barrio: 'PALERMO' },
+    });
+    await prisma.property.updateMany({
+      where: { barrio: 'Almagro' },
+      data: { activo: false },
+    });
+    expect(await barrios()).toEqual(iniciales.slice(1));
+
+    await prisma.property.updateMany({
+      where: { barrio: 'Almagro' },
+      data: { activo: true },
+    });
+  });
+
   it('oculta propiedades y avisos inactivos', async () => {
     const [inactiva, sinAviso] = (await buscar('?porPagina=2')).items;
     await prisma.property.update({
