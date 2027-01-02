@@ -24,4 +24,4 @@ export interface Source {
 }
 
 // Token de Nest para inyectar las fuentes activas (Fuente[]).
-export const SOURCES= Symbol('SOURCES');
+export const SOURCES = Symbol('SOURCES');

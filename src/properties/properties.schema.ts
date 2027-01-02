@@ -2,7 +2,7 @@
 // para poder compartirlo con el front.
 import { z } from 'zod';
 
-const INT_MAX = 2_147_483_647; // límite de las columnas Int en Postgres
+export const INT_MAX = 2_147_483_647; // límite de las columnas Int en Postgres
 
 export const monedaSchema = z.enum(['ARS', 'USD']);
 

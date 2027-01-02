@@ -57,7 +57,7 @@ describe('SourcesModule', () => {
   it('inyecta el adaptador mock con sus 30 avisos', async () => {
     vi.stubEnv('ACTIVE_SOURCES', 'mock');
     const sources = await saveSources();
-    expect(sources.map((f) => f.name )).toEqual(['mock']);
+    expect(sources.map((f) => f.name)).toEqual(['mock']);
 
     const listing = await sources[0].search();
     expect(new Set(listing.map((a) => a.idEnFuente)).size).toBe(30);

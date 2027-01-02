@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { toTextKey } from '../common/text.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type {
@@ -36,10 +37,7 @@ export class PropertiesService {
       ambientes,
       moneda,
       precio: { lte: precioMax },
-      barrio: barrio && {
-        equals: barrio.replace(/[\\%_]/g, '\\$&'),
-        mode: 'insensitive',
-      },
+      barrioClave: barrio && toTextKey(barrio),
     };
 
     const [items, total] = await this.prisma.$transaction([

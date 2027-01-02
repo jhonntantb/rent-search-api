@@ -1,30 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import type { Source, PropertyCruda } from './source.interface.js';
 
-export interface AvisoMock extends PropertyCruda {
-  precio: number;
-  moneda: 'ARS' | 'USD';
-  expensas: number | null;
-  ambientes: number | null;
-  m2: number | null;
-}
-
 export const SOURCE_MOCK = 'mock';
 
-// Avisos inventados para desarrollo.
-export const LISTING_MOCK: AvisoMock[] = [
+// Avisos inventados para desarrollo. Algunos imitan los textos de las
+// páginas reales, para ejercitar el normalizador.
+export const LISTING_MOCK: PropertyCruda[] = [
   {
     idEnFuente: 'mock-01',
     urlOriginal: 'https://example.com/avisos/mock-01',
     titulo: 'Monoambiente luminoso con balcón',
-    precio: 480_000,
-    moneda: 'ARS',
-    expensas: 75_000,
-    ambientes: 1,
-    m2: 32,
+    precio: '$ 480.000',
+    moneda: null,
+    expensas: '$ 75.000',
+    ambientes: 'Monoambiente',
+    m2: '32 m²',
     direccion: 'Gorriti 4510',
     barrio: 'Palermo',
-    ciudad: 'CABA',
+    ciudad: 'Capital Federal',
     lat: -34.5921,
     lng: -58.429,
     fotos: ['https://picsum.photos/seed/mock-01/800/600'],
@@ -33,11 +26,11 @@ export const LISTING_MOCK: AvisoMock[] = [
     idEnFuente: 'mock-02',
     urlOriginal: 'https://example.com/avisos/mock-02',
     titulo: '2 ambientes a estrenar con amenities',
-    precio: 780_000,
-    moneda: 'ARS',
-    expensas: 140_000,
-    ambientes: 2,
-    m2: 45,
+    precio: '$ 780.000',
+    moneda: '$',
+    expensas: '+ $ 140.000 expensas',
+    ambientes: '2 amb',
+    m2: '45 m2 cubiertos',
     direccion: 'Honduras 5230',
     barrio: 'Palermo',
     ciudad: 'CABA',
@@ -65,11 +58,11 @@ export const LISTING_MOCK: AvisoMock[] = [
     idEnFuente: 'mock-04',
     urlOriginal: 'https://example.com/avisos/mock-04',
     titulo: '2 ambientes amoblado, alquiler temporal',
-    precio: 850,
-    moneda: 'USD',
-    expensas: null,
-    ambientes: 2,
-    m2: 48,
+    precio: 'U$S 850',
+    moneda: null,
+    expensas: 'Consultar',
+    ambientes: '2 ambientes',
+    m2: '48,4 m²',
     direccion: 'Thames 1820',
     barrio: 'Palermo',
     ciudad: 'CABA',
@@ -113,11 +106,11 @@ export const LISTING_MOCK: AvisoMock[] = [
     idEnFuente: 'mock-07',
     urlOriginal: 'https://example.com/avisos/mock-07',
     titulo: '4 ambientes con dependencia',
-    precio: 1100,
+    precio: 'USD 1.100',
     moneda: 'USD',
     expensas: 320_000,
-    ambientes: 4,
-    m2: 110,
+    ambientes: '4 amb.',
+    m2: '110 m² totales',
     direccion: 'Juramento 1980',
     barrio: 'Belgrano',
     ciudad: 'CABA',
@@ -305,10 +298,10 @@ export const LISTING_MOCK: AvisoMock[] = [
     idEnFuente: 'mock-19',
     urlOriginal: 'https://example.com/avisos/mock-19',
     titulo: 'Tipo casa sin expensas',
-    precio: 700_000,
+    precio: '$700.000,00',
     moneda: 'ARS',
-    expensas: 0,
-    ambientes: 2,
+    expensas: 'Sin expensas',
+    ambientes: '2',
     m2: 58,
     direccion: 'Vera 530',
     barrio: 'Villa Crespo',
@@ -452,8 +445,8 @@ export const LISTING_MOCK: AvisoMock[] = [
     precio: 560_000,
     moneda: 'ARS',
     expensas: null,
-    ambientes: null,
-    m2: null,
+    ambientes: '-',
+    m2: '',
     direccion: 'Av. Medrano 710',
     barrio: 'Almagro',
     ciudad: 'CABA',

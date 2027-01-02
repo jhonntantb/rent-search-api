@@ -65,12 +65,13 @@ describe('/properties', () => {
     expect(await buscar('?pagina=99')).toMatchObject({ items: [], total: 30 });
   });
 
-  it('filtra por barrio sin distinguir mayúsculas', async () => {
+  it('filtra por barrio sin distinguir mayúsculas ni tildes', async () => {
     const { items, total } = await buscar('?barrio=palermo');
     expect(total).toBe(5);
     expect(items.every((i) => i.barrio === 'Palermo')).toBe(true);
     const nunez = await buscar(`?barrio=${encodeURIComponent('NÚÑEZ')}`);
     expect(nunez.total).toBe(2);
+    expect((await buscar('?barrio=nunez')).total).toBe(2);
   });
 
   it.each(['%', 'Palerm_', '\\'])('trata "%s" como texto', async (barrio) => {

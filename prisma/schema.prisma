@@ -27,6 +27,7 @@ model Property {
   m2            Int?
   direccion     String
   barrio        String
+  barrioClave   String    // barrio sin tildes ni mayúsculas, para buscar
   ciudad        String
   lat           Float?
   lng           Float?
@@ -37,7 +38,7 @@ model Property {
   creadoEn      DateTime  @default(now())
   actualizadoEn DateTime  @updatedAt
 
-  @@index([barrio, moneda, precio])
+  @@index([barrioClave, moneda, precio])
   @@index([fingerprint])
 }
 

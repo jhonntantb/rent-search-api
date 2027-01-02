@@ -12,7 +12,10 @@ const prisma = new PrismaClient({
 });
 
 try {
-  console.log(`${await seedMock(prisma)} avisos mock cargados`);
+  const { created, updated, discarded, errors, failure } =
+    await seedMock(prisma);
+  console.log(`Listing mock: ${created} nuevos, ${updated} actualizados`);
+  if (failure || discarded || errors) process.exitCode = 1;
 } finally {
   await prisma.$disconnect();
 }
